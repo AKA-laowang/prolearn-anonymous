@@ -1,0 +1,30 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+venv/
+
+# Local credentials and machine-specific configuration
+configs/local.yaml
+configs/*.private.yaml
+*.env
+.env.*
+
+# Generated artifacts
+outputs/
+runs/
+logs/
+data/training/
+checkpoints/*.bin
+checkpoints/*.pt
+checkpoints/*.pth
+checkpoints/*.safetensors
+checkpoints/*/config.json
+
+# Editor and operating-system files
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
