@@ -24,17 +24,6 @@ and `target_bloom`. Training targets contain only `target_bloom` and
 wrappers have been removed. Original identifiers are replaced by one-way
 SHA-256-derived anonymous identifiers.
 
-## Explicit exclusions
-
-This repository does **not** contain:
-
-- model-generated evaluation outputs, judge responses, scores, or result tables;
-- human-study responses, participant records, assent/consent forms, or other
-  human data;
-- raw source provenance fields, chain-of-thought/analysis fields, logs, caches,
-  API credentials, private URLs, or absolute local paths;
-- obsolete prompt-template versions.
-
 ## Model checkpoints
 
 > To preserve double-blind review, anonymous download links for the model
