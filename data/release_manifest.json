@@ -11,8 +11,8 @@
         "Remember": 1600,
         "Understand": 1600
       },
-      "bytes": 10142663,
-      "sha256": "cd41f396383b16f117aef908dfb4d72610eb2df586c3d139abb001ebc0172b3d"
+      "bytes": 10060638,
+      "sha256": "e4ca5f20b7f6930daf6a096e58d02a000f9fc0c91384ae70ea711687d85ce1f6"
     },
     "data/synthetic/sft_val.jsonl.gz": {
       "rows": 2400,
@@ -24,8 +24,8 @@
         "Remember": 400,
         "Understand": 400
       },
-      "bytes": 2549070,
-      "sha256": "1d5d1573d18cf83790e43513af1742dc7e71e3fc4bb2f9290f2b1c32f35a2cdb"
+      "bytes": 2528137,
+      "sha256": "92860deffa443fe58b0979ceddc9f77aa726ee9b887fcd88da74e238899a4f06"
     },
     "data/synthetic/dpo_train.jsonl.gz": {
       "rows": 6075,
@@ -36,8 +36,8 @@
         "Evaluate": 1579,
         "Understand": 713
       },
-      "bytes": 9517911,
-      "sha256": "2a8668a3c3694efebafd855ad9d9bf03e333f85a83d58bf444cf837708c97559"
+      "bytes": 9447130,
+      "sha256": "1384dc4d7ce2aa5b7a25b9c6f75440cfbac9b9bd97f9585225aacab107dc15d9"
     },
     "data/synthetic/dpo_val.jsonl.gz": {
       "rows": 1535,
@@ -48,8 +48,8 @@
         "Evaluate": 396,
         "Understand": 166
       },
-      "bytes": 2405088,
-      "sha256": "0bf83abaad3568238897dc9ceb6095537385bf82e9fd4b35fd9aadcde07f050c"
+      "bytes": 2387173,
+      "sha256": "902681bb6de3d8ec1503a89eb8901088ab3700e1c34fbb7415408b05bc54899f"
     },
     "data/test/test_split_1.jsonl": {
       "rows": 600,
@@ -61,8 +61,8 @@
         "Remember": 100,
         "Understand": 100
       },
-      "bytes": 150268,
-      "sha256": "81901a351f2ed4259b5e625315344c22942a991a591cf14d05fd8dfe39731fad"
+      "bytes": 152668,
+      "sha256": "ae47fddaca80b33f84c2fd10ba2f18c6b23862ded4325b31691c4ff2154cea4f"
     },
     "data/test/test_split_2.jsonl": {
       "rows": 600,
@@ -74,8 +74,8 @@
         "Remember": 100,
         "Understand": 100
       },
-      "bytes": 148848,
-      "sha256": "779117d5f4ec4bdce665ec63c21111070cb40f5e57e72da9b453f48386311c71"
+      "bytes": 151248,
+      "sha256": "cb9b835852749ec6ade44e77a1a9d673259c56755e311a588a30fb8ce707d977"
     },
     "data/test/test_split_3.jsonl": {
       "rows": 600,
@@ -87,8 +87,8 @@
         "Remember": 100,
         "Understand": 100
       },
-      "bytes": 148712,
-      "sha256": "406b9c5b0f50d389164b545362535e4b9b7fc360299a50e236c46f2053365c19"
+      "bytes": 151112,
+      "sha256": "1c249c133e5105a2321104ab6fddd497a10c5a7185de58e6e9e4c41816d0bf08"
     }
   }
 }

@@ -99,7 +99,7 @@ def extract_request(content: str) -> dict[str, Any]:
     return request
 
 
-def training_input(row: dict[str, Any]) -> dict[str, str]:
+def training_input(row: dict[str, Any]) -> dict[str, Any]:
     messages = row.get("messages")
     if not isinstance(messages, list) or len(messages) < 2:
         raise ValueError("training row has no user/assistant message pair")
@@ -112,7 +112,7 @@ def training_input(row: dict[str, Any]) -> dict[str, str]:
     if target_bloom not in BLOOM_LEVELS:
         raise ValueError(f"invalid target Bloom level: {target_bloom!r}")
     return {
-        "knowledge_unit": "；".join(concepts),
+        "knowledge_points": concepts,
         "target_bloom": target_bloom,
     }
 
@@ -199,7 +199,7 @@ def release_test(row: dict[str, Any], split: int) -> dict[str, Any]:
     return {
         "schema_version": "1.0",
         "id": anonymous_id("eval", row.get("id")),
-        "knowledge_unit": "；".join(concepts),
+        "knowledge_points": concepts,
         "target_bloom": target_bloom,
         "split": split,
         "within_level_index": int(row.get("eval_within_level_index") or 0),

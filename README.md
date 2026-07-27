@@ -6,7 +6,7 @@ institution, private endpoint, credential, or machine-specific path information.
 
 ## Released contents
 
-- `prompts/final_prompt_templates.md`: the 15 final manuscript-aligned Chinese
+- `prompts/final_prompt_templates.md`: the 16 final manuscript-aligned Chinese
   prompt templates corresponding to Appendix B. No obsolete variants are included.
 - `data/synthetic/sft_train.jsonl.gz`: 9,600 supervised-training records.
 - `data/synthetic/sft_val.jsonl.gz`: 2,400 supervised-validation records.
@@ -18,9 +18,10 @@ institution, private endpoint, credential, or machine-specific path information.
 - `src/prepare_release_data.py`: deterministic release-data preparation and
   safety validation.
 
-The dataset records use the manuscript-facing input schema: `knowledge_unit`
-and `target_bloom`. Training targets contain only `target_bloom` and
-`learning_objective_path`; the non-manuscript `rationale` field and prompt
+The dataset records use the manuscript-facing input schema: `knowledge_points`
+and `target_bloom`, where `knowledge_points` is a non-empty string list.
+Training targets contain only `target_bloom` and `learning_objective_path`;
+the non-manuscript `rationale` field and prompt
 wrappers have been removed. Original identifiers are replaced by one-way
 SHA-256-derived anonymous identifiers.
 

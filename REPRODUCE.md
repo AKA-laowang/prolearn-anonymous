@@ -18,7 +18,7 @@ python src/prepare_release_data.py \
 
 The preparation script:
 
-1. extracts `knowledge_unit` and `target_bloom` without retaining prompt wrappers;
+1. extracts `knowledge_points` and `target_bloom` without retaining prompt wrappers;
 2. removes `rationale`, analysis, provenance, and original identifiers;
 3. checks canonical Bloom trajectories and the DPO margin threshold of 0.4;
 4. verifies that test splits are mutually disjoint;

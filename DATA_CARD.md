@@ -24,18 +24,19 @@ from preference-pair construction. Every released preference record satisfies
 SFT records contain:
 
 ```text
-id, task, input{knowledge_unit,target_bloom},
+id, task, input{knowledge_points,target_bloom},
 target{target_bloom,learning_objective_path}, quality
 ```
 
 DPO records contain:
 
 ```text
-id, task, input{knowledge_unit,target_bloom}, chosen, rejected, preference
+id, task, input{knowledge_points,target_bloom}, chosen, rejected, preference
 ```
 
-Test records contain only an anonymous identifier, knowledge unit, target Bloom
-level, split number, and within-level index. They contain no prediction or score.
+Test records contain only an anonymous identifier, a non-empty list of target
+knowledge points, target Bloom level, split number, and within-level index. They
+contain no prediction or score.
 
 ## Release normalization
 

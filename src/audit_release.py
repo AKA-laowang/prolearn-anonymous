@@ -18,7 +18,7 @@ PROMPT_PATH = ROOT / "prompts" / "final_prompt_templates.md"
 TEST_KEYS = {
     "schema_version",
     "id",
-    "knowledge_unit",
+    "knowledge_points",
     "target_bloom",
     "split",
     "within_level_index",
@@ -64,6 +64,18 @@ def main() -> int:
             if "/test/" in relative_path:
                 if set(row) != TEST_KEYS:
                     raise ValueError(f"unexpected test fields in {relative_path}")
+                knowledge_points = row.get("knowledge_points")
+            else:
+                released_input = row.get("input") or {}
+                knowledge_points = (
+                    released_input.get("knowledge_points")
+                    if isinstance(released_input, dict)
+                    else None
+                )
+            if not isinstance(knowledge_points, list) or not knowledge_points or not all(
+                isinstance(point, str) and point.strip() for point in knowledge_points
+            ):
+                raise ValueError(f"invalid knowledge_points in {relative_path}")
             if row.get("task") == "preference_optimization":
                 margin = float((row.get("preference") or {}).get("score_margin") or 0.0)
                 minimum_margin = margin if minimum_margin is None else min(minimum_margin, margin)
@@ -87,8 +99,8 @@ def main() -> int:
     if any(not re.search(r"[\u4e00-\u9fff]", body) for body in prompt_bodies):
         raise ValueError("every released prompt template must be Chinese")
     report["prompt_templates"] = len(prompt_bodies)
-    if report["prompt_templates"] != 15:
-        raise ValueError("expected exactly 15 final prompt templates")
+    if report["prompt_templates"] != 16:
+        raise ValueError("expected exactly 16 final prompt templates")
 
     print(json.dumps(report, ensure_ascii=False, indent=2))
     return 0
