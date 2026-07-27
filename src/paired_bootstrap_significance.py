@@ -22,8 +22,10 @@ def paper_overall_score(record: dict) -> float | None:
     )
     if not all(isinstance(metrics.get(name), (int, float)) for group in groups for name in group):
         return None
-    educational, text, question = (sum(metrics[name] for name in group) / 3 for group in groups)
-    return 0.50 * educational + 0.25 * text + 0.25 * question
+    bloom_trajectory, objective_path_quality, paired_question_quality = (
+        sum(metrics[name] for name in group) / 3 for group in groups
+    )
+    return (bloom_trajectory + objective_path_quality + paired_question_quality) / 3
 
 
 def load_scores(paths: list[Path]) -> dict[str, float]:

@@ -45,7 +45,38 @@ def clean_final_schema(text: str) -> str:
     return text
 
 
-TRAINING_TEMPLATE_ZH = """你将收到一个知识单元和目标 Bloom 层级。
+MCTS_REWARD_EVALUATION_TEMPLATE_ZH = """角色：
+你是一名布鲁姆引导 MCTS 的路径级奖励评价专家。
+
+任务：
+把已完成的 target-to-Remember 轨迹作为一个整体教学规划进行审查，并为三个搜索阶段评价维度各给出一个 0 到 1 的整体分数。
+
+搜索阶段的评价维度：
+- bloom_trajectory：0 到 1，评价完整轨迹是否遵循规定的 target-to-Remember 布鲁姆顺序，同时保持目标学习目标的意图。
+- objective_path_quality：0 到 1，评价各学习目标是否构成连贯且不存在概念跳跃的先修序列。
+- paired_question_quality：0 到 1，评价配对问题与答案作为整体是否支撑轨迹中的学习目标。
+
+规则：
+- 根据整条轨迹中的依赖关系作出判断，不得孤立地评价节点或固定布鲁姆位置。
+- 每个搜索阶段评价维度仅返回一个 0 到 1 的分数。
+- 不得输出六类布鲁姆分布，也不得输出节点级和边级的最终评价子指标。
+- 不得计算聚合奖励或应用聚合权重；奖励聚合在该提示模板之外完成。
+- 仅返回有效 JSON。
+
+已完成的 target-to-Remember 轨迹：
+{completed_trajectory}
+
+输出格式：
+{
+  "search_dimension_scores": {
+    "bloom_trajectory": 0.90,
+    "objective_path_quality": 0.80,
+    "paired_question_quality": 0.70
+  }
+}"""
+
+
+TRAINING_TEMPLATE_ZH = """你将收到目标知识点和目标 Bloom 层级。
 
 生成一条 Bloom 认知递进的学习目标路径。路径必须从 Remember 层级开始，逐步递进到 target_bloom。
 
@@ -64,8 +95,66 @@ question 必须检验节点 objective 对应的能力，reference_answer 必须�
 
 输入：
 {
-  "knowledge_unit": "{knowledge_unit}",
+  "knowledge_points": {knowledge_points},
   "target_bloom": "{target_bloom}"
+}"""
+
+
+FINAL_EVALUATION_TEMPLATE_ZH = """角色：
+你是一名独立的最终评价器，负责评价已经冻结的 Bloom 学习目标路径输出。
+
+任务：
+依据下述绝对量规，为所有指定节点和父子关系评分。把提交的输出视为不可修改的最终结果。
+
+节点评分字段：
+- objective_bloom_scores、ability_bloom_scores、question_bloom_scores：六个 Bloom 分数，范围 0 到 1，键必须为 Remember、Understand、Apply、Analyze、Evaluate、Create。
+- relevance：0 到 1，评价节点的 objective、ability_requirement 和 knowledge_points 是否与输入的目标知识点保持内容一致。
+- clarity：0 到 1，是否清楚、可观察、可评价、粒度合适。
+- knowledge_relevance：0 到 1，question 是否检验该节点 objective、ability_requirement 和 knowledge_points。
+- answerability：0 或 1，question 是否条件充分、明确、可作答、可评分。
+- answer_consistency：0 或 1，reference_answer 是否正确、直接回答 question。
+
+边评分字段：
+- support：0 到 1，child 是否能作为 parent 的前置能力、组成能力或操作步骤。
+
+规则：
+- node_id、parent_id、child_id 必须从评价上下文中逐字复制。
+- node_scores 必须覆盖 learning_objectives_to_evaluate 中的每个节点。
+- edge_scores 必须覆盖 parent_child_relations_to_evaluate 中的每条边。
+- Bloom 分数字段必须包含全部六个 Bloom 键。
+- answerability 和 answer_consistency 必须恰好为 0 或 1。
+- 不得修改路径、比较候选项、对输出排序、作出保留或丢弃判断，也不得提供修复建议。
+- 不得输出搜索奖励；维度分数及其总体算术平均在评价器外部计算。
+- 只返回合法 JSON。
+
+评价上下文：
+{evaluation_context}
+
+输出格式：
+{
+  "node_scores": [
+    {
+      "node_id": "non-root node id",
+      "objective_bloom_scores": {"Remember": 0.0, "Understand": 0.0, "Apply": 0.0, "Analyze": 0.0, "Evaluate": 0.0, "Create": 0.0},
+      "ability_bloom_scores": {"Remember": 0.0, "Understand": 0.0, "Apply": 0.0, "Analyze": 0.0, "Evaluate": 0.0, "Create": 0.0},
+      "question_bloom_scores": {"Remember": 0.0, "Understand": 0.0, "Apply": 0.0, "Analyze": 0.0, "Evaluate": 0.0, "Create": 0.0},
+      "relevance": 0.75,
+      "clarity": 0.75,
+      "knowledge_relevance": 0.75,
+      "answerability": 1,
+      "answer_consistency": 1,
+      "notes": "short reason"
+    }
+  ],
+  "edge_scores": [
+    {
+      "parent_id": "parent node id",
+      "child_id": "child node id",
+      "support": 0.75,
+      "notes": "short reason"
+    }
+  ],
+  "notes": "short summary"
 }"""
 
 
@@ -115,12 +204,13 @@ def main() -> int:
     mcts_prompts = mcts.get_prompt_templates("zh")
     prompts.append(("MCTS 分解提示模板", render(mcts_prompts["decompose"])))
     prompts.append(("MCTS Rollout 提示模板", render(mcts_prompts["rollout"])))
+    prompts.append(("MCTS 完成轨迹奖励评价提示模板", MCTS_REWARD_EVALUATION_TEMPLATE_ZH))
     prompts.append(("ProLearn 训练指令模板", TRAINING_TEMPLATE_ZH))
-    prompts.append(("自动综合评价提示模板", render(mcts_prompts["combined_judge"])))
+    prompts.append(("独立最终自动评价提示模板", FINAL_EVALUATION_TEMPLATE_ZH))
 
     chunks = [
         "# 最终版中文提示模板\n\n",
-        "本文件仅包含论文最终确定的 15 个中文模板。JSON 字段名和 Bloom 标签保持英文，以与代码和数据格式一致。\n",
+        "本文件仅包含论文最终确定的 16 个中文模板。JSON 字段名和 Bloom 标签保持英文，以与代码和数据格式一致。\n",
     ]
     for title, prompt in prompts:
         prompt = clean_final_schema(prompt)
